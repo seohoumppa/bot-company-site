@@ -187,6 +187,9 @@ export default function App() {
             <Text type="supporting" color="secondary" justify="center">
               미리보기 페이지예요. 정식 공개 전이라 검색에는 나오지 않아요.
             </Text>
+            <Text type="supporting" color="secondary" justify="center">
+              이미지는 AI로 생성했어요.
+            </Text>
           </VStack>
         </LayoutFooter>
       }
