@@ -21,6 +21,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Fetch illustration assets (release site-assets-20261207)
+        run: |
+          curl -fsSL -o assets.zip https://github.com/seohoumppa/bot-company-site/releases/download/site-assets-20261207/assets.zip
+          echo "ee062f42ff46eebd0d076767828d89ea8d8b26d2c741a878c17c538bc8c052b8  assets.zip" | sha256sum -c -
+          mkdir -p public
+          unzip -oq assets.zip -d public
+          ls -l public/assets
       - run: npm install --include=dev
       - run: npm run build
       - uses: actions/configure-pages@v5
