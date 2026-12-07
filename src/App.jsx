@@ -1,4 +1,3 @@
-import {useEffect, useState} from 'react';
 import {Layout, LayoutContent, LayoutFooter, VStack, HStack} from '@astryxdesign/core/Layout';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Section} from '@astryxdesign/core/Section';
@@ -11,26 +10,19 @@ import {Link} from '@astryxdesign/core/Link';
 import {Divider} from '@astryxdesign/core/Divider';
 import {
   TEAMS, STEPS, ACCOUNTS, APPS, CONTACT_URL, SERVICES,
-  HERO_IMAGE, HERO_IMAGE_ALT, AVATARS,
+  HERO_IMAGE, HERO_IMAGE_SIZE, HERO_IMAGE_ALT, AVATARS, AVATAR_ALT, FLOW_ICONS,
 } from './data.js';
 
 const BOT_COUNT = TEAMS.reduce((n, t) => n + t.bots.length, 0);
 
-function useNarrow(px = 640) {
-  const q = `(max-width: ${px}px)`;
-  const [narrow, setNarrow] = useState(() => window.matchMedia(q).matches);
-  useEffect(() => {
-    const m = window.matchMedia(q);
-    const on = () => setNarrow(m.matches);
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, [q]);
-  return narrow;
-}
-
 function HeroArt() {
   if (HERO_IMAGE) {
-    return <img src={HERO_IMAGE} alt={HERO_IMAGE_ALT} width="100%" />;
+    // 히어로는 첫 화면이라 lazy 없이 바로 불러오고, width·height로 레이아웃 밀림을 막는다.
+    return (
+      <img src={HERO_IMAGE} alt={HERO_IMAGE_ALT} width={HERO_IMAGE_SIZE[0]} height={HERO_IMAGE_SIZE[1]}
+           fetchpriority="high" decoding="async"
+           style={{width: '100%', height: 'auto', aspectRatio: '16 / 10', objectFit: 'cover', objectPosition: 'right center', borderRadius: 16, display: 'block'}} />
+    );
   }
   // 임시 SVG 일러스트: 사람 1명 + 봇 3개의 연결. 장식이라 스크린리더에서는 숨긴다.
   const bots = [[60, 40], [260, 40], [160, 150]];
@@ -55,43 +47,32 @@ function HeroArt() {
   );
 }
 
-function Flow({narrow}) {
-  const n = STEPS.length;
-  const bw = 112, bh = 44, gap = 36;
-  const W = narrow ? 200 : n * bw + (n - 1) * gap;
-  const H = narrow ? n * bh + (n - 1) * gap : bh;
-  const desc = `일하는 순서: ${STEPS.join(' → ')}`;
+function FlowCards() {
+  const last = FLOW_ICONS.length - 1;
   return (
-    <svg viewBox={`-4 -4 ${W + 8} ${H + 8}`} width="100%" role="img" aria-label={desc}
-         style={{maxWidth: narrow ? 220 : W + 8, color: 'var(--color-icon-primary)'}}>
-      <defs>
-        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 z" fill="currentColor" />
-        </marker>
-      </defs>
-      {STEPS.map((s, i) => {
-        const last = i === n - 1;
-        const x = narrow ? (W - bw) / 2 : i * (bw + gap);
-        const y = narrow ? i * (bh + gap) : 0;
-        return (
-          <g key={s}>
-            <rect x={x} y={y} width={bw} height={bh} rx="12"
-                  fill={last ? 'var(--color-accent)' : 'var(--color-background-surface)'}
-                  stroke={last ? 'none' : 'currentColor'} strokeWidth="2" />
-            <text x={x + bw / 2} y={y + bh / 2 + 5} textAnchor="middle" fontSize="15" fontWeight="600"
-                  fill={last ? 'var(--color-background-surface)' : 'currentColor'}>{s}</text>
-            {!last && (narrow
-              ? <line x1={x + bw / 2} y1={y + bh + 3} x2={x + bw / 2} y2={y + bh + gap - 3} stroke="currentColor" strokeWidth="2" markerEnd="url(#arr)" />
-              : <line x1={x + bw + 3} y1={y + bh / 2} x2={x + bw + gap - 3} y2={y + bh / 2} stroke="currentColor" strokeWidth="2" markerEnd="url(#arr)" />)}
-          </g>
-        );
-      })}
-    </svg>
+    <Grid columns={{minWidth: 150, repeat: 'fill'}} gap={3} width="100%" role="list" aria-label={`일하는 순서: ${STEPS.join(' → ')}`}>
+      {FLOW_ICONS.map((f, i) => (
+        <Card key={f.label} padding={4} role="listitem" style={i === last ? {borderColor: 'var(--color-accent)'} : undefined}>
+          <VStack gap={2} hAlign="center">
+            {/* 아이콘 배경이 크림색이라 multiply로 카드 바탕과 자연스럽게 섞는다 */}
+            <div style={{background: '#F3EDE3', borderRadius: 14, lineHeight: 0}}>
+              <img src={f.icon} alt={f.alt} width={256} height={256} loading="lazy" decoding="async"
+                   style={{width: 72, height: 72, borderRadius: 14, mixBlendMode: 'multiply'}} />
+            </div>
+            <Text type="supporting" color="secondary">{String(i + 1).padStart(2, '0')}</Text>
+            <HStack gap={1} align="center" justify="center" wrap="wrap">
+              <Text weight="semibold">{f.label}</Text>
+              {i === last && <Badge label="사람" variant="neutral" />}
+            </HStack>
+            <Text type="supporting" color="secondary" justify="center" textWrap="balance" style={{wordBreak: 'keep-all'}}>{f.desc}</Text>
+          </VStack>
+        </Card>
+      ))}
+    </Grid>
   );
 }
 
 export default function App() {
-  const narrow = useNarrow();
   return (
     <Layout
       height="auto"
@@ -99,21 +80,23 @@ export default function App() {
       content={
         <LayoutContent role="main" padding={6}>
           <VStack gap={10}>
-            {/* 1. 히어로 */}
-            <VStack gap={5} hAlign="center" paddingBlock={6}>
-              <Badge label="미리보기" variant="neutral" />
-              <Heading level={1} type="display-2" justify="center" textWrap="balance" style={{wordBreak: 'keep-all'}}>
-                AI 직원으로 운영하는 1인 회사
-              </Heading>
-              <Text type="large" color="secondary" justify="center" textWrap="balance" style={{wordBreak: 'keep-all'}}>
-                사람은 한 명, 일하는 AI 직원은 {BOT_COUNT}명. 야근은 안 하지만 회의는 아주 잘해요.
-              </Text>
+            {/* 1. 히어로: 넓은 화면은 글(왼쪽)+그림(오른쪽), 좁은 화면은 세로로 쌓는다 */}
+            <Grid columns={{minWidth: 400, max: 2}} gap={8} align="center" justify="stretch">
+              <VStack gap={5} paddingBlock={4}>
+                <Badge label="미리보기" variant="neutral" />
+                <Heading level={1} type="display-2" textWrap="balance" style={{wordBreak: 'keep-all'}}>
+                  AI 직원으로 운영하는 1인 회사
+                </Heading>
+                <Text type="large" color="secondary" textWrap="balance" style={{wordBreak: 'keep-all'}}>
+                  사람은 한 명, 일하는 AI 직원은 {BOT_COUNT}명. 야근은 안 하지만 회의는 아주 잘해요.
+                </Text>
+                <HStack gap={3} wrap="wrap">
+                  <Button label="SNS 보기" variant="primary" size="lg" href="#links" />
+                  <Button label="셋업 상담 문의" variant="secondary" size="lg" href="#contact" />
+                </HStack>
+              </VStack>
               <HeroArt />
-              <HStack gap={3} wrap="wrap" hAlign="center">
-                <Button label="SNS 보기" variant="primary" size="lg" href="#links" />
-                <Button label="셋업 상담 문의" variant="secondary" size="lg" href="#contact" />
-              </HStack>
-            </VStack>
+            </Grid>
 
             {/* 2. 팀 */}
             <VStack gap={5} as="section" aria-labelledby="team">
@@ -131,7 +114,7 @@ export default function App() {
                     {t.bots.map((b) => (
                       <Card key={b.name} padding={4}>
                         <HStack gap={3} align="center">
-                          <Avatar name={b.name} src={AVATARS[b.name]} size="lg" tooltip={false} />
+                          <Avatar name={b.name} src={AVATARS[b.name]} alt={AVATAR_ALT[b.name]} size={64} shape="rounded" tooltip={false} />
                           <VStack gap={0.5}>
                             <Text weight="semibold">{b.name}</Text>
                             <Text type="supporting" color="secondary">{b.role}</Text>
@@ -152,7 +135,7 @@ export default function App() {
                   PO가 기획하면 디자인, 개발, QA를 거쳐요. 실제 게시와 배포는 마지막에 사람이 승인해요.
                 </Text>
               </VStack>
-              <Flow narrow={narrow} />
+              <FlowCards />
             </VStack>
 
             {/* 4. 링크 */}
