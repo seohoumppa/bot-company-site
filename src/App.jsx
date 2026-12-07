@@ -54,11 +54,9 @@ function FlowCards() {
       {FLOW_ICONS.map((f, i) => (
         <Card key={f.label} padding={4} role="listitem" style={i === last ? {borderColor: 'var(--color-accent)'} : undefined}>
           <VStack gap={2} hAlign="center">
-            {/* 아이콘 배경이 크림색이라 multiply로 카드 바탕과 자연스럽게 섞는다 */}
-            <div style={{background: '#F3EDE3', borderRadius: 14, lineHeight: 0}}>
-              <img src={f.icon} alt={f.alt} width={256} height={256} loading="lazy" decoding="async"
-                   style={{width: 72, height: 72, borderRadius: 14, mixBlendMode: 'multiply'}} />
-            </div>
+            {/* 크림색 배경이 아이콘에 포함돼 있어 둥근 타일로 그대로 보여준다(라이트·다크 모두 동일). 감싸는 div·고정색 없음 */}
+            <img src={f.icon} alt={f.alt} width={72} height={72} loading="lazy" decoding="async"
+                 style={{borderRadius: 'var(--radius-lg)', display: 'block'}} />
             <Text type="supporting" color="secondary">{String(i + 1).padStart(2, '0')}</Text>
             <HStack gap={1} align="center" justify="center" wrap="wrap">
               <Text weight="semibold">{f.label}</Text>
@@ -88,7 +86,7 @@ export default function App() {
                   AI 직원으로 운영하는 1인 회사
                 </Heading>
                 <Text type="large" color="secondary" textWrap="balance" style={{wordBreak: 'keep-all'}}>
-                  사람은 한 명, 일하는 AI 직원은 {BOT_COUNT}명. 야근은 안 하지만 회의는 아주 잘해요.
+                  사람은 한 명, 일하는 AI 직원은 {BOT_COUNT}명. 쉬는 날은 없지만 회의는 아주 잘해요.
                 </Text>
                 <HStack gap={3} wrap="wrap">
                   <Button label="SNS 보기" variant="primary" size="lg" href="#links" />
@@ -117,7 +115,7 @@ export default function App() {
                           <Avatar name={b.name} src={AVATARS[b.name]} alt={AVATAR_ALT[b.name]} size={64} shape="rounded" tooltip={false} />
                           <VStack gap={0.5}>
                             <Text weight="semibold">{b.name}</Text>
-                            <Text type="supporting" color="secondary">{b.role}</Text>
+                            <Text type="supporting" color="secondary" style={{wordBreak: 'keep-all'}}>{b.role}</Text>
                           </VStack>
                         </HStack>
                       </Card>
@@ -150,8 +148,8 @@ export default function App() {
                         <Text color="secondary">{a.desc}</Text>
                       </VStack>
                       <HStack gap={4} wrap="wrap">
-                        <Link href={a.instagram} isExternalLink>Instagram</Link>
-                        <Link href={a.threads} isExternalLink>Threads</Link>
+                        <Link href={a.instagram} isExternalLink aria-label={`${a.handle} Instagram 열기(새 탭)`}>Instagram</Link>
+                        <Link href={a.threads} isExternalLink aria-label={`${a.handle} Threads 열기(새 탭)`}>Threads</Link>
                       </HStack>
                     </VStack>
                   </Card>
@@ -174,7 +172,7 @@ export default function App() {
               <VStack gap={4} hAlign="center">
                 <Heading level={2} justify="center">셋업 상담 문의</Heading>
                 <Text color="secondary" justify="center" textWrap="balance" style={{wordBreak: 'keep-all'}}>
-                  {SERVICES.join(' · ')}을 문의 받고 있어요. 내용은 아직 준비 중이라 편하게 물어봐 주세요.
+                  {SERVICES.join(' · ')} 문의를 받고 있어요. 자세한 내용은 준비 중이니 궁금한 점은 편하게 물어봐 주세요.
                 </Text>
                 <Button label="Instagram DM으로 문의하기" variant="primary" size="lg" href={CONTACT_URL} />
               </VStack>
@@ -183,7 +181,7 @@ export default function App() {
         </LayoutContent>
       }
       footer={
-        <LayoutFooter>
+        <LayoutFooter role="contentinfo">
           <VStack gap={1} hAlign="center" paddingBlock={4}>
             <Divider />
             <Text type="supporting" color="secondary" justify="center">
