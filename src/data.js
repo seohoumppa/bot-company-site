@@ -52,7 +52,39 @@ export const APPS = ['학원비 가계부', '좋은 글 카드'];
 export const CONTACT_URL = 'https://ig.me/m/byte.toast';
 export const SERVICES = ['AI 자동화 셋업 대행', '템플릿', '워크숍'];
 
-// 루피의 이미지가 오면 경로만 채우면 된다. 비어 있으면 SVG 일러스트가 보인다.
-export const HERO_IMAGE = null; // 예: './assets/hero.png'
-export const HERO_IMAGE_ALT = '';
-export const AVATARS = {}; // 예: {에디: './assets/avatars/eddy.png'}
+// 루피가 만든 이미지. 빌드할 때 릴리스 site-assets-20261207의 assets.zip을 public/assets로 풀어 넣는다(.github/workflows/pages.yml).
+// 경로는 상대 경로라 어떤 Pages 경로에서도 동작한다.
+export const HERO_IMAGE = './assets/hero.webp';
+export const HERO_IMAGE_SIZE = [1600, 1000];
+export const HERO_IMAGE_ALT = '해 질 녘 작은 작업실. 비어 있는 의자 하나 옆으로 작은 로봇들이 메모를 붙이고, 스케치하고, 타자를 치고, 돋보기로 화면을 살피는 모습';
+export const AVATARS = {
+  '에디': './assets/avatar-eddy.webp',
+  '포비': './assets/avatar-fobi.webp',
+  'MausBot': './assets/avatar-mausbot.webp',
+  '앱PO': './assets/avatar-app-po.webp',
+  '앱개발': './assets/avatar-app-dev.webp',
+  '앱디자인': './assets/avatar-app-design.webp',
+  '엄마상어': './assets/avatar-mamashark.webp',
+  '할머니상어': './assets/avatar-grandmashark.webp',
+  '패티': './assets/avatar-patty.webp',
+  '루피': './assets/avatar-lupy.webp',
+};
+export const AVATAR_ALT = {
+  '에디': '클립보드를 든 단정한 크림색 비서 로봇 일러스트',
+  '포비': '돋보기를 들고 꼼꼼히 들여다보는 둥근 QA 로봇 일러스트',
+  'MausBot': '작은 공구 가방을 멘 둥근 귀 모양 안테나의 어시스턴트 로봇 일러스트',
+  '앱PO': '빈 메모지를 보드에 붙이며 순서를 정리하는 로봇 일러스트',
+  '앱개발': '작은 노트북과 렌치를 든 개발 로봇 일러스트',
+  '앱디자인': '붓과 빈 휴대폰 화면 틀을 든 디자인 로봇 일러스트',
+  '엄마상어': '헤드셋을 쓰고 태블릿을 든 차분한 청회색 상어 캐릭터 일러스트',
+  '할머니상어': '동그란 안경과 뜨개 숄을 두르고 그림책을 든 상어 캐릭터 일러스트',
+  '패티': '추상적인 선이 떠 있는 작은 모니터를 안은 개발 로봇 일러스트',
+  '루피': '필름 카메라와 색상 견본을 든 디자인 로봇 일러스트',
+};
+export const FLOW_ICONS = [
+  {label: 'PO', desc: '무엇을, 왜 만들지 정리해요.', icon: './assets/flow-1.webp', alt: '체크리스트 메모와 전구 아이콘'},
+  {label: '디자인', desc: '화면과 이미지 시안을 잡아요.', icon: './assets/flow-2.webp', alt: '연필과 색상 견본 아이콘'},
+  {label: '개발', desc: '시안대로 만들고 연결해요.', icon: './assets/flow-3.webp', alt: '노트북과 톱니바퀴 아이콘'},
+  {label: 'QA', desc: '빠진 곳, 틀린 곳을 찾아요.', icon: './assets/flow-4.webp', alt: '체크 표시 위의 돋보기 아이콘'},
+  {label: '대표 승인', desc: '마지막으로 사람이 보고 내보내요.', icon: './assets/flow-5.webp', alt: '체크 표시가 새겨진 도장 아이콘'},
+];
